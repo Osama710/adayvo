@@ -1,0 +1,2 @@
+# Copy to .dev.vars (gitignored). Production secrets are set with `wrangler secret put`.
+AUTH_PEPPER=replace-with-a-random-string-of-at-least-32-characters
