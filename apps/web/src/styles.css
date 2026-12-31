@@ -1,0 +1,72 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ADAYVO palette. Semantic tokens below are what components use; dark mode is its own design, not an inversion. */
+:root {
+  --bg: #f4f0e7;
+  --surface: #fbf9f3;
+  --sunken: #ece7da;
+  --ink: #252923;
+  --muted: #5e6455;
+  --line: #d8d3c7;
+  --primary: #244d3b;
+  --on-primary: #f4f0e7;
+  --soft: #e3e8da;
+  --accent: #c87954;
+  --highlight: #d6a45d;
+  --danger: #9b3d2e;
+  color-scheme: light;
+}
+.dark {
+  --bg: #141813;
+  --surface: #1b211a;
+  --sunken: #10140f;
+  --ink: #ede8dc;
+  --muted: #a3a996;
+  --line: #2e362b;
+  --primary: #8dbb9e;
+  --on-primary: #121711;
+  --soft: #223025;
+  --accent: #e0966f;
+  --highlight: #d6a45d;
+  --danger: #e08a78;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-soft: var(--soft);
+  --color-accent: var(--accent);
+  --color-highlight: var(--highlight);
+  --color-danger: var(--danger);
+}
+/* Fixed brand colours for brand surfaces that must look the same in both themes. */
+@theme {
+  --color-forest: #244d3b;
+  --color-ivory: #f4f0e7;
+  --color-olive: #858b67;
+  --color-stone: #d8d3c7;
+  --color-terracotta: #c87954;
+  --color-amber: #d6a45d;
+}
+
+@layer base {
+  html { font-family: var(--font-sans); -webkit-text-size-adjust: 100%; }
+  body { background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { letter-spacing: -0.02em; }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  ::selection { background: var(--highlight); color: #252923; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

@@ -1,0 +1,10 @@
+# Copy to .dev.vars (gitignored) for `wrangler pages dev`.
+AUTH_PEPPER=replace-with-a-random-string-of-at-least-32-characters
+APP_ENV=development
+ALLOWED_ORIGINS=http://localhost:8788
+
+# Google sign-in (optional). Leave these out and the Google button simply does not appear.
+# Create the client first: see docs/DEPLOYMENT.md, "Google sign-in".
+# GOOGLE_CLIENT_ID=xxxxxxxx.apps.googleusercontent.com
+# GOOGLE_CLIENT_SECRET=xxxxxxxx
+# GOOGLE_REDIRECT_URI=http://localhost:8788/auth/google/callback
