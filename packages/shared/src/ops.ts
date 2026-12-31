@@ -57,3 +57,18 @@ export interface SessionDto {
   lastUsedAt: string;
   device: string | null;
 }
+
+/** What the client sends (before server-side normalisation such as lower-casing emails). */
+export type OpInput<K extends OpName> = z.input<(typeof opSchemas)[K]>;
+
+/** What each operation returns in `data`. */
+export interface OpResults {
+  'meta.ping': { pong: true };
+  'auth.requestCode': { sent: true };
+  'auth.verifyCode': { user: UserDto; isNewUser: boolean };
+  'auth.logout': { loggedOut: true };
+  'user.me': { user: UserDto };
+  'user.updateProfile': { user: UserDto };
+  'session.list': { sessions: SessionDto[] };
+  'session.revoke': { revoked: true };
+}

@@ -1,0 +1,4 @@
+# Copy to .dev.vars (gitignored) for `wrangler pages dev`.
+AUTH_PEPPER=replace-with-a-random-string-of-at-least-32-characters
+APP_ENV=development
+ALLOWED_ORIGINS=http://localhost:8788
