@@ -47,6 +47,10 @@ Codes are stored only as an HMAC, expire in 10 minutes, are single-use, and lock
 
 If the project later moves to a paid plan, a password hasher can be added behind an interface with versioned hashes. Nothing else changes.
 
+## Web app
+
+React, TypeScript, Vite, Tailwind v4, Motion, Lucide, TanStack Query, React Router. `lib/api.ts` is the only code that talks to the gateway: it builds the envelope, uses a fresh nonce per call, corrects for a wrong device clock using the server `Date` header, and turns errors into `ApiError`. The session cookie is HttpOnly, so the app never sees or stores the token; it only asks `user.me`. Screens show real data only; sections that are not built yet say so instead of showing placeholders. Motion respects the reduced-motion setting.
+
 ## Deployment (all free)
 
 - Web app: Cloudflare Pages (`*.pages.dev`).

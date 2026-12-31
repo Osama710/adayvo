@@ -22,7 +22,7 @@ Account identity and sessions; email addresses; later, health, nutrition, family
 | SQL injection | Parameterised queries only; dynamic SQL limited to fixed column names | Built |
 | Oversized or malformed input | 16 KB cap, strict parsing, generic errors | Built, tested |
 | Information leakage | Generic errors, only error class names logged, no secrets in logs | Built |
-| XSS | Strict CSP and security headers on the web app | Planned (web app not built yet) |
+| XSS | Strict CSP (`script-src 'self'`, no inline scripts or styles), HSTS, nosniff, frame-ancestors none, in `apps/web/public/_headers`; React escapes output; no `dangerouslySetInnerHTML` | Built; headers verified under `wrangler pages dev` |
 | Account takeover via Google linking | Link only when both emails are verified | Planned |
 | Network inspection of payloads | TLS always; optional application-layer encryption (ECDH + AES-256-GCM) as defence in depth | Planned, behind a flag |
 | Brute force and abuse at scale | D1 rate limits now; Cloudflare WAF rules later | Partly built |

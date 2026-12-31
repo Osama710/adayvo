@@ -6,15 +6,20 @@
 - [x] D1 schema and migrations (users, identities, sessions, login codes, audit, nonces, rate limits, idempotency)
 - [x] `/api/hello` gateway with allowlist, replay protection, rate limits, idempotency
 - [x] Passwordless email-code sign-in, sessions, profile, session management
-- [x] Tests: 39 passing, including cross-user isolation and no numeric ids in responses
+- [x] Tests: 39 passing in api and shared, including cross-user isolation and no numeric ids in responses
 - [x] Smoke-tested in `wrangler dev` with a local D1
-- [ ] Web app: Vite, React, Tailwind, design system, sign-in and Today shell
+- [x] Web app: Vite, React, Tailwind, Motion; light/dark/system themes; sign-in, onboarding, Today shell, profile and devices; 18 tests; builds with a CSP-clean bundle
+- [x] Pages Function adapter and Pages config; verified under `wrangler pages dev`
+- [x] Security headers and strict CSP (`_headers`)
+- [x] Logo and brand assets (SVG and PNG) with a recorded, partial name check
 - [ ] Google sign-in (Authorization Code with PKCE)
 - [ ] Account export and deletion
 - [ ] Optional payload encryption layer, behind a flag
-- [ ] Security headers and CSP for the web app
-- [ ] Pages Function adapter, deployment guide, CI (typecheck, tests, audit, secret scan)
-- [ ] Logo and brand assets, with a record of the similar-mark search
+- [x] Deployment guide (commands not yet run against a real account)
+- [ ] CI (typecheck, tests, audit, secret scan): workflow file needs the GitHub `workflows` permission to push
+- [ ] Offline support: service worker (manifest and icons exist)
+- [ ] Performance: split the 163 kB (gzip) main bundle by route
+- [ ] Visual QA in real browsers and an accessibility audit with tooling
 
 ## Phases 2 to 7
 
