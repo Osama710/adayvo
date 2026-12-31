@@ -23,13 +23,19 @@ Account identity and sessions; email addresses; later, health, nutrition, family
 | Oversized or malformed input | 16 KB cap, strict parsing, generic errors | Built, tested |
 | Information leakage | Generic errors, only error class names logged, no secrets in logs | Built |
 | XSS | Strict CSP (`script-src 'self'`, no inline scripts or styles), HSTS, nosniff, frame-ancestors none, in `apps/web/public/_headers`; React escapes output; no `dangerouslySetInnerHTML` | Built; headers verified under `wrangler pages dev` |
-| Account takeover via Google linking | Link only when both emails are verified | Planned |
+| Login CSRF / code injection on the Google callback | One-time `state` consumed on first use, 10 min expiry, bound to the starting browser by an HttpOnly `SameSite=Strict` cookie; PKCE S256 | Built, tested |
+| Forged or replayed Google ID token | RS256 only (rejects `none` and HMAC), signature against Google's published keys (cached, refreshed at most once a minute), issuer, audience, expiry, nonce, `email_verified` | Built, tested with locally signed tokens |
+| Account takeover via Google linking | Identity keyed on Google's `sub`; link by email only when Google verified it; sessions of a never-verified account are revoked before linking; failures are one generic error | Built, tested |
+| Google client secret exposure | Server-side only, set as a secret, never sent to the browser or logged; code exchange happens on the server | Built |
 | Network inspection of payloads | TLS always; optional application-layer encryption (ECDH + AES-256-GCM) as defence in depth | Planned, behind a flag |
 | Brute force and abuse at scale | D1 rate limits now; Cloudflare WAF rules later | Partly built |
 | Dependency and secret leaks | CI audit and secret scanning | Planned |
 | Data export and deletion | Operations to be added | Planned |
 
 ## Known limits and assumptions
+
+- The Google code exchange and key fetch were tested against a faithful fake and locally signed tokens, not against Google itself (no network or credentials in the build environment). The first real sign-in is the real test.
+- The PKCE verifier is stored in D1 in plain text for at most 10 minutes (it is useless without the one-time code and client secret). Encrypting it at rest is a possible hardening.
 
 - Rate limiting by IP trusts `CF-Connecting-IP`, which is only reliable behind Cloudflare.
 - Nonce and rate-limit counters are D1 writes; if traffic grows, move them to Durable Objects or Cloudflare's rate-limit binding.

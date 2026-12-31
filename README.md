@@ -6,7 +6,7 @@ The full product specification lives in [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SP
 
 ## Status
 
-Phase 1 (foundation and security) is in progress. Done and tested: monorepo, shared protocol, D1 schema, the `/api/hello` gateway, passwordless email-code sign-in, sessions, and the web app (design system, light/dark/system themes, sign-in, onboarding, Today shell, profile and device management, brand assets). Not built yet: Google sign-in, payload encryption, account export and deletion, offline support. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
+Phase 1 (foundation and security) is in progress. Done and tested: monorepo, shared protocol, D1 schema, the `/api/hello` gateway, passwordless email-code sign-in, sessions, and the web app (design system, light/dark/system themes, sign-in, onboarding, Today shell, profile and device management, brand assets). Google sign-in is built and tested but waiting for your Google credentials. Not built yet: payload encryption, account export and deletion, offline support. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Layout
 

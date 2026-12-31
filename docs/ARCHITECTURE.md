@@ -38,7 +38,7 @@ Identity always comes from the session cookie, never from the payload.
 
 ## Authentication
 
-Sign-in is **passwordless**: a six-digit email code, plus Google sign-in (planned). Reasons:
+Sign-in is **passwordless**: a six-digit email code, plus Google sign-in (optional, switched on by configuration). Reasons:
 
 - Workers' free plan allows about 10 ms of CPU per request, which cannot fit strong password hashing (Argon2id or PBKDF2 at recommended strength).
 - No passwords means nothing to crack if the database leaks.
