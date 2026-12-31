@@ -6,6 +6,7 @@ import { Button } from './components/ui/Button';
 import { Skeleton } from './components/ui/Skeleton';
 import { postSignInPath, useAuth } from './lib/auth';
 import ComingSoon from './pages/ComingSoon';
+import GoogleCallback from './pages/GoogleCallback';
 import Onboarding from './pages/Onboarding';
 import Settings from './pages/Settings';
 import Today from './pages/Today';
@@ -52,6 +53,7 @@ export function App() {
   return (
     <Routes>
       <Route path="/welcome" element={<GuestOnly />} />
+      <Route path="/auth/google/callback" element={<GoogleCallback />} />
       <Route element={<RequireAuth />}>
         <Route path="/onboarding" element={<Onboarding />} />
         <Route element={<AppShell />}>

@@ -20,8 +20,8 @@ describe('signing in', () => {
     await user.type(await screen.findByLabelText(/6-digit code/i), '123456');
 
     expect(await screen.findByRole('heading', { name: /set up the basics/i })).toBeInTheDocument();
-    expect(gw.calls.map((c) => c.op)).toEqual(['user.me', 'auth.requestCode', 'auth.verifyCode']);
-    expect(gw.calls[1]?.payload).toEqual({ email: 'me@example.com' });
+    expect(gw.calls.map((c) => c.op)).toEqual(['user.me', 'meta.features', 'auth.requestCode', 'auth.verifyCode']);
+    expect(gw.calls.find((c) => c.op === 'auth.requestCode')?.payload).toEqual({ email: 'me@example.com' });
   });
 
   it('explains a wrong code and lets them try again', async () => {

@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import { parseConfig } from '../src/config';
 import type { SqlClient, SqlValue } from '../src/db/sql';
 import { createGateway } from '../src/gateway/gateway';
+import type { GoogleProvider } from '../src/google';
 import type { Mailer } from '../src/mail';
 
 const migrationsDir = join(dirname(fileURLToPath(import.meta.url)), '../migrations');
@@ -52,13 +53,13 @@ export interface CallResult {
   cookies: string[];
 }
 
-export function createTestApp(startAt = Date.UTC(2026, 0, 1)) {
-  const clock = { now: startAt };
+export function createTestApp(opts: { startAt?: number; google?: GoogleProvider | null } = {}) {
+  const clock = { now: opts.startAt ?? Date.UTC(2026, 0, 1) };
   const mailbox: { to: string; code: string }[] = [];
   const mailer: Mailer = { async sendLoginCode(to, code) { mailbox.push({ to, code }); } };
   const config = parseConfig({ ALLOWED_ORIGINS: ORIGIN, AUTH_PEPPER: 'p'.repeat(40), APP_ENV: 'test' });
   const sql = memorySql();
-  const gateway = createGateway({ sql, config, mailer, now: () => clock.now });
+  const gateway = createGateway({ sql, config, mailer, google: opts.google ?? null, now: () => clock.now });
   const responses: string[] = [];
 
   async function call(op: string, payload: Record<string, unknown> = {}, o: CallOptions = {}): Promise<CallResult> {

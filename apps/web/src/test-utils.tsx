@@ -22,7 +22,7 @@ interface Call {
 }
 
 /** Stands in for /api/hello: same envelope in, same envelope out. */
-export function fakeGateway(initialUser: UserDto | null = null, code = '123456') {
+export function fakeGateway(initialUser: UserDto | null = null, code = '123456', opts: { google?: boolean } = {}) {
   const state = {
     user: initialUser,
     calls: [] as Call[],
@@ -39,6 +39,14 @@ export function fakeGateway(initialUser: UserDto | null = null, code = '123456')
     const err = (c: string, status: number, message = c) => new Response(JSON.stringify({ v: 1, id: env.id, ok: false, error: { code: c, message } }), { status });
 
     switch (env.op) {
+      case 'meta.features':
+        return ok({ googleSignIn: opts.google === true });
+      case 'auth.googleStart':
+        return ok({ url: 'https://accounts.google.com/o/oauth2/v2/auth?state=abc' });
+      case 'auth.googleCallback':
+        if (env.payload.code !== 'goodcodegoodcode') return err('unauthorized', 401, 'Google sign-in failed. Please try again.');
+        state.user = makeUser({ email: 'osama@example.com', displayName: 'Osama Khan' });
+        return ok({ user: state.user, isNewUser: true });
       case 'user.me':
         return state.user ? ok({ user: state.user }) : err('unauthorized', 401);
       case 'auth.requestCode':

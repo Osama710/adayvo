@@ -35,10 +35,10 @@ export const usersRepo = {
     sql.first<UserRow>('SELECT * FROM users WHERE email = ? AND deleted_at IS NULL', email),
   byId: (sql: SqlClient, id: number) =>
     sql.first<UserRow>('SELECT * FROM users WHERE id = ? AND deleted_at IS NULL', id),
-  async create(sql: SqlClient, p: { publicId: string; email: string; now: number }): Promise<UserRow> {
+  async create(sql: SqlClient, p: { publicId: string; email: string; now: number; displayName?: string | null }): Promise<UserRow> {
     await sql.run(
-      'INSERT INTO users (public_id, email, email_verified_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
-      p.publicId, p.email, p.now, p.now, p.now,
+      'INSERT INTO users (public_id, email, email_verified_at, display_name, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)',
+      p.publicId, p.email, p.now, p.displayName ?? null, p.now, p.now,
     );
     const row = await usersRepo.byEmail(sql, p.email);
     if (!row) throw new Error('user insert failed');
@@ -63,6 +63,8 @@ export const usersRepo = {
 };
 
 export const identitiesRepo = {
+  find: (sql: SqlClient, provider: 'email_code' | 'google', subject: string) =>
+    sql.first<{ user_id: number }>('SELECT user_id FROM auth_identities WHERE provider = ? AND provider_subject = ?', provider, subject),
   add: (sql: SqlClient, p: { publicId: string; userId: number; provider: 'email_code' | 'google'; subject: string; now: number }) =>
     sql.run(
       'INSERT INTO auth_identities (public_id, user_id, provider, provider_subject, created_at) VALUES (?, ?, ?, ?, ?)',
@@ -92,6 +94,8 @@ export const sessionsRepo = {
   /** Ownership is part of the WHERE clause: another user's UUID simply matches nothing. */
   revokeOwned: (sql: SqlClient, publicId: string, userId: number, now: number) =>
     sql.run('UPDATE sessions SET revoked_at = ? WHERE public_id = ? AND user_id = ? AND revoked_at IS NULL', now, publicId, userId),
+  revokeAllForUser: (sql: SqlClient, userId: number, now: number) =>
+    sql.run('UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL', now, userId),
   revokeById: (sql: SqlClient, id: number, now: number) =>
     sql.run('UPDATE sessions SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL', now, id),
 };
@@ -150,4 +154,20 @@ export const idempotencyRepo = {
   },
   put: (sql: SqlClient, scope: string, key: string, data: unknown, expiresAt: number) =>
     sql.run('INSERT OR IGNORE INTO idempotency_keys (scope, key, response, expires_at) VALUES (?, ?, ?, ?)', scope, key, JSON.stringify(data), expiresAt),
+};
+
+export interface OauthStateRow {
+  binder_hash: string;
+  nonce: string;
+  code_verifier: string;
+}
+export const oauthRepo = {
+  create: (sql: SqlClient, p: { stateHash: string; binderHash: string; nonce: string; codeVerifier: string; now: number; expiresAt: number }) =>
+    sql.run(
+      'INSERT INTO oauth_states (state_hash, binder_hash, nonce, code_verifier, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?)',
+      p.stateHash, p.binderHash, p.nonce, p.codeVerifier, p.now, p.expiresAt,
+    ),
+  /** Deletes and returns the row in one step, so a state can be used at most once. */
+  consume: (sql: SqlClient, stateHash: string, now: number) =>
+    sql.first<OauthStateRow>('DELETE FROM oauth_states WHERE state_hash = ? AND expires_at > ? RETURNING binder_hash, nonce, code_verifier', stateHash, now),
 };

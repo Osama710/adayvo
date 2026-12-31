@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
@@ -6,6 +7,7 @@ import { Button } from '../components/ui/Button';
 import { TextInput } from '../components/ui/Field';
 import { ApiError, callOp } from '../lib/api';
 import { useAuth } from '../lib/auth';
+import { redirectTo } from '../lib/navigation';
 
 const RESEND_SECONDS = 30;
 
@@ -45,12 +47,29 @@ export default function Welcome() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const [googleError, setGoogleError] = useState<string | null>(null);
+  const features = useQuery({ queryKey: ['features'], queryFn: () => callOp('meta.features', {}), staleTime: 10 * 60_000, retry: false });
+  const googleEnabled = features.data?.googleSignIn === true;
 
   useEffect(() => {
     if (cooldown <= 0) return;
     const t = window.setTimeout(() => setCooldown((c) => c - 1), 1000);
     return () => window.clearTimeout(t);
   }, [cooldown]);
+
+  async function startGoogle() {
+    if (googleBusy) return;
+    setGoogleBusy(true);
+    setGoogleError(null);
+    try {
+      const { url } = await callOp('auth.googleStart', {});
+      redirectTo(url); // the page unloads here, so the busy state is left on deliberately
+    } catch (err) {
+      setGoogleError(explain(err));
+      setGoogleBusy(false);
+    }
+  }
 
   async function requestCode(e?: FormEvent) {
     e?.preventDefault();
@@ -116,7 +135,24 @@ export default function Welcome() {
             <form onSubmit={requestCode} noValidate>
               <h1 className="text-3xl font-extrabold">Sign in or create your account</h1>
               <p className="mt-3 text-muted">We’ll email you a 6-digit code. There’s no password to remember.</p>
-              <div className="mt-8">
+              {googleEnabled ? (
+                <>
+                  <Button variant="secondary" size="lg" className="mt-8 w-full" loading={googleBusy} onClick={() => void startGoogle()}>
+                    Continue with Google
+                  </Button>
+                  {googleError ? (
+                    <p role="alert" className="mt-3 text-sm text-danger">
+                      {googleError}
+                    </p>
+                  ) : null}
+                  <div className="my-6 flex items-center gap-4 text-sm text-muted" aria-hidden="true">
+                    <span className="h-px flex-1 bg-line" />
+                    or use email
+                    <span className="h-px flex-1 bg-line" />
+                  </div>
+                </>
+              ) : null}
+              <div className={googleEnabled ? '' : 'mt-8'}>
                 <TextInput
                   label="Email"
                   type="email"

@@ -1,6 +1,7 @@
 import type { OpName, OpPayload } from '@adayvo/shared';
 import type { Config } from '../config';
 import type { SqlClient } from '../db/sql';
+import type { GoogleProvider } from '../google';
 import type { Mailer } from '../mail';
 import type { SessionRow, UserRow } from '../repos';
 
@@ -8,7 +9,10 @@ export interface OpCtx {
   sql: SqlClient;
   config: Config;
   mailer: Mailer;
+  /** Null when Google sign-in is not configured. */
+  google: GoogleProvider | null;
   now: number;
+  cookieHeader: string | null;
   ipHash: string;
   userAgent: string | null;
   /** Set only for operations declared with auth: 'session'. Identity always comes from here, never from the payload. */

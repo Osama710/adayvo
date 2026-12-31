@@ -72,3 +72,9 @@ export function readCookie(header: string | null, name: string): string | null {
   }
   return null;
 }
+
+/** Ties an in-progress Google sign-in to the browser that started it (blocks login CSRF). */
+export const binderCookieName = (c: Config) => (c.secureCookies ? '__Host-oauth' : 'oauth');
+const binderAttrs = (c: Config, maxAge: number) => `Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${c.secureCookies ? '; Secure' : ''}`;
+export const binderCookie = (c: Config, value: string) => `${binderCookieName(c)}=${value}; ${binderAttrs(c, 600)}`;
+export const clearBinderCookie = (c: Config) => `${binderCookieName(c)}=; ${binderAttrs(c, 0)}`;

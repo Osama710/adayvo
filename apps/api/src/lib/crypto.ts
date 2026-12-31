@@ -46,3 +46,11 @@ export function safeEqual(a: string, b: string): boolean {
 
 /** Public identifiers are always server-generated UUIDv4 values. */
 export const newPublicId = (): string => crypto.randomUUID();
+
+/** SHA-256 as unpadded base64url, the format PKCE code challenges use. */
+export async function sha256Base64Url(input: string): Promise<string> {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(input)));
+  let s = '';
+  for (const b of digest) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}

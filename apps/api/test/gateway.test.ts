@@ -69,3 +69,21 @@ describe('gateway request validation', () => {
     expect(r.text).not.toMatch(/stack|sqlite|at \w+\.|node_modules/i);
   });
 });
+
+describe('configuration', () => {
+  it('keeps Google sign-in off, instead of crashing, when its settings are incomplete or unsafe', async () => {
+    const { parseConfig } = await import('../src/config');
+    const base = { ALLOWED_ORIGINS: 'https://app.test', AUTH_PEPPER: 'p'.repeat(40), APP_ENV: 'production' };
+    const good = { GOOGLE_CLIENT_ID: 'id', GOOGLE_CLIENT_SECRET: 'secret', GOOGLE_REDIRECT_URI: 'https://app.test/auth/google/callback' };
+    expect(parseConfig({ ...base, ...good }).google).toEqual({ clientId: 'id', clientSecret: 'secret', redirectUri: good.GOOGLE_REDIRECT_URI });
+    expect(parseConfig(base).google).toBeNull();
+    expect(parseConfig({ ...base, GOOGLE_CLIENT_ID: 'id' }).google).toBeNull(); // partial
+    expect(parseConfig({ ...base, ...good, GOOGLE_REDIRECT_URI: 'http://app.test/cb' }).google).toBeNull(); // not https
+    expect(parseConfig({ ...base, ...good, GOOGLE_REDIRECT_URI: 'https://other.test/cb' }).google).toBeNull(); // not an allowed origin
+    expect(parseConfig({ ...base, ...good, GOOGLE_REDIRECT_URI: 'https://app.test/cb#x' }).google).toBeNull(); // fragment
+    // plain-http localhost is allowed only in development
+    const dev = { ...base, APP_ENV: 'development', ALLOWED_ORIGINS: 'http://localhost:5173' };
+    expect(parseConfig({ ...dev, ...good, GOOGLE_REDIRECT_URI: 'http://localhost:5173/auth/google/callback' }).google).not.toBeNull();
+    expect(parseConfig({ ...base, ALLOWED_ORIGINS: 'http://localhost:5173', ...good, GOOGLE_REDIRECT_URI: 'http://localhost:5173/cb' }).google).toBeNull();
+  });
+});

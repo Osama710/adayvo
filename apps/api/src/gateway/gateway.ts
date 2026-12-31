@@ -4,6 +4,7 @@ import type { SqlClient } from '../db/sql';
 import { AppError } from '../errors';
 import { hmacHex, sha256Hex } from '../lib/crypto';
 import { fail, ok } from '../lib/http';
+import type { GoogleProvider } from '../google';
 import type { Mailer } from '../mail';
 import { idempotencyRepo, noncesRepo, rateRepo } from '../repos';
 import { resolveSession } from '../services/sessions';
@@ -18,6 +19,7 @@ export interface GatewayDeps {
   sql: SqlClient;
   config: Config;
   mailer: Mailer;
+  google?: GoogleProvider | null;
   now?: () => number;
 }
 
@@ -29,6 +31,7 @@ export interface GatewayDeps {
  */
 export function createGateway(deps: GatewayDeps) {
   const { sql, config, mailer } = deps;
+  const google = deps.google ?? null;
   const clock = deps.now ?? Date.now;
 
   return async function gateway(req: Request): Promise<Response> {
@@ -73,7 +76,8 @@ export function createGateway(deps: GatewayDeps) {
       const def = registry[opName] as unknown as OpDef;
 
       const ctx: OpCtx = {
-        sql, config, mailer, now, ipHash,
+        sql, config, mailer, google, now, ipHash,
+        cookieHeader: req.headers.get('cookie'),
         userAgent: (req.headers.get('user-agent') ?? '').slice(0, 200) || null,
         session: null,
         user: null,
